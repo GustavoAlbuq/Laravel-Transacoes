@@ -1,59 +1,134 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# API de Transações Financeiras
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST desenvolvida em Laravel como desafio técnico.
+O projeto permite o gerenciamento de usuários e transações financeiras, com operações completas de criação, listagem, atualização e exclusão de dados.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Objetivo do Projeto
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Desenvolver uma API REST funcional
+- Trabalhar com Laravel e Eloquent ORM
+- Manipular banco de dados relacional
+- Testar endpoints utilizando Insomnia
+- Utilizar Git e GitHub no versionamento
+- Demonstrar entendimento de APIs no contexto profissional
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Tecnologias Utilizadas
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- PHP 8.x  
+- Laravel 10.x  
+- SQLite  
+- Eloquent ORM  
+- Insomnia  
+- Git e GitHub  
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## Como executar o projeto
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+1. Clonar o repositório  
+git clone https://github.com/GustavoAlbuq/Laravel-Transacoes.git
 
-### Premium Partners
+2. Acessar a pasta do projeto  
+cd transacoes
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+3. Instalar as dependências  
+composer install
 
-## Contributing
+4. Criar o arquivo de ambiente  
+cp .env.example .env
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+5. Gerar a chave da aplicação  
+php artisan key:generate
 
-## Code of Conduct
+6. Rodar as migrations  
+php artisan migrate
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+7. Iniciar o servidor  
+php artisan serve
 
-## Security Vulnerabilities
+A aplicação ficará disponível em:  
+http://localhost:8000
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## Testes da API
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Os endpoints foram testados utilizando o Insomnia, realizando operações de:
+
+- POST (criação de transações)
+- GET (listagem e consulta)
+- PUT (atualização)
+- DELETE (remoção)
+
+---
+
+## Endpoints Principais
+
+Criar transação  
+POST /api/transactions
+
+Exemplo de JSON:
+
+{
+  "valor": 150.75,
+  "cpf": "12345678901",
+  "status": "aprovada",
+  "documento": "nota1.pdf",
+  "user_id": 1
+}
+
+---
+
+Listar todas as transações  
+GET /api/transactions
+
+---
+
+Buscar transação por ID  
+GET /api/transactions/{id}
+
+---
+
+Atualizar transação  
+PUT /api/transactions/{id}
+
+Exemplo:
+
+{
+  "valor": 200.00,
+  "status": "em_processamento"
+}
+
+---
+
+Deletar transação  
+DELETE /api/transactions/{id}
+
+---
+
+## Banco de Dados
+
+- Banco utilizado: SQLite
+- Tabelas criadas via migrations
+- Relacionamento:
+  - Um usuário pode ter várias transações
+  - Cada transação pertence a um usuário
+
+---
+
+## Observações Técnicas
+
+- Utilização do Eloquent ORM
+- Validações aplicadas nas requisições
+- Retornos HTTP seguindo boas práticas
+- Estrutura organizada seguindo o padrão MVC do Laravel
+
+---
+
+## Considerações Finais
+
+Este projeto foi desenvolvido com foco em aprendizado prático, reforçando conceitos essenciais de backend, APIs REST, banco de dados e versionamento de código, simulando um cenário real de trabalho com suporte e manutenção de APIs.
