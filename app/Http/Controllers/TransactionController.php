@@ -4,12 +4,23 @@ namespace App\Http\Controllers;
 
 use App\Models\Transaction;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class TransactionController extends Controller
 {
     public function index()
     {
-        return Transaction::all();
+        $transactions = Transaction::where('user_id', Auth::id())
+            ->latest()
+            ->get();
+
+        return view('transactions.index', compact('transactions'));
+    }
+
+    public function create()
+    {
+        return view('transactions.create');
     }
 
     public function store(Request $request)
@@ -17,36 +28,54 @@ class TransactionController extends Controller
         $data = $request->validate([
             'valor' => 'required|numeric',
             'cpf' => 'required|string',
-            'status' => 'required|string',
-            'documento' => 'nullable|string',
-            'user_id' => 'required|integer',
+            'status' => 'required|in:Em processamento,Aprovada,Negada',
+            'documento' => 'nullable|file|mimes:pdf,jpg,jpeg,png',
         ]);
 
-        $transaction = Transaction::create($data);
+        if ($request->hasFile('documento')) {
+            $data['documento'] = $request->file('documento')->store('documentos');
+        }
 
-        return response()->json($transaction, 201);
+        $data['user_id'] = Auth::id();
+
+        Transaction::create($data);
+
+        return redirect()
+            ->route('transactions.index')
+            ->with('success', 'Transação cadastrada com sucesso!');
     }
 
-    public function show($id)
+    public function show(Transaction $transaction)
     {
-        return Transaction::findOrFail($id);
+        return view('transactions.show', compact('transaction'));
     }
 
-    public function update(Request $request, $id)
+    public function edit(Transaction $transaction)
     {
-        $transaction = Transaction::findOrFail($id);
-
-        $transaction->update($request->all());
-
-        return response()->json($transaction);
+        return view('transactions.edit', compact('transaction'));
     }
 
-    public function destroy($id)
+    public function update(Request $request, Transaction $transaction)
     {
-        Transaction::findOrFail($id)->delete();
-
-        return response()->json([
-            'message' => 'Transação excluída com sucesso'
+        $data = $request->validate([
+            'valor' => 'required|numeric',
+            'cpf' => 'required|string',
+            'status' => 'required|in:Em processamento,Aprovada,Negada',
         ]);
+
+        $transaction->update($data);
+
+        return redirect()
+            ->route('transactions.index')
+            ->with('success', 'Transação atualizada com sucesso!');
+    }
+
+    public function destroy(Transaction $transaction)
+    {
+        $transaction->delete(); // Soft delete
+
+        return redirect()
+            ->route('transactions.index')
+            ->with('success', 'Transação excluída com sucesso!');
     }
 }
