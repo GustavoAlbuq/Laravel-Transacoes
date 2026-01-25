@@ -47,21 +47,42 @@ class TransactionController extends Controller
 
     public function show(Transaction $transaction)
     {
+        if ($transaction->user_id !== Auth::id()) {
+            abort(403);
+        }
+
         return view('transactions.show', compact('transaction'));
     }
 
     public function edit(Transaction $transaction)
     {
+        if ($transaction->user_id !== Auth::id()) {
+            abort(403);
+        }
+
         return view('transactions.edit', compact('transaction'));
     }
 
     public function update(Request $request, Transaction $transaction)
     {
+        if ($transaction->user_id !== Auth::id()) {
+            abort(403);
+        }
+
         $data = $request->validate([
             'valor' => 'required|numeric',
             'cpf' => 'required|string',
             'status' => 'required|in:Em processamento,Aprovada,Negada',
+            'documento' => 'nullable|file|mimes:pdf,jpg,jpeg,png',
         ]);
+
+        if ($request->hasFile('documento')) {
+            if ($transaction->documento) {
+                Storage::delete($transaction->documento);
+            }
+
+            $data['documento'] = $request->file('documento')->store('documentos');
+        }
 
         $transaction->update($data);
 
@@ -72,7 +93,11 @@ class TransactionController extends Controller
 
     public function destroy(Transaction $transaction)
     {
-        $transaction->delete(); // Soft delete
+        if ($transaction->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        $transaction->delete(); 
 
         return redirect()
             ->route('transactions.index')
