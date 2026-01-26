@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class TransactionController extends Controller
-{ // <--- A chave que faltava estava aqui!
+{ 
 
     public function index()
     {
@@ -27,7 +27,7 @@ class TransactionController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'valor'     => 'required|numeric', // Ajustado para bater com seu Model e Migration
+            'valor'     => 'required|numeric',
             'cpf'       => 'required|string',
             'status'    => 'required|string',
             'documento' => 'nullable|file|mimes:pdf,jpg,png|max:2048',

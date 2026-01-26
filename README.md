@@ -1,134 +1,70 @@
-# API de Transações Financeiras
+# Sistema de Gestão de Transações Financeiras
 
-API REST desenvolvida em Laravel como desafio técnico.
-O projeto permite o gerenciamento de usuários e transações financeiras, com operações completas de criação, listagem, atualização e exclusão de dados.
+Este é um sistema de gerenciamento de transações desenvolvido em **Laravel 12** como parte de um desafio técnico. O projeto permite o controle de transações financeiras com autenticação de usuários, upload de documentos comprobatórios e exclusão lógica (Soft Deletes).
 
----
+## 🚀 Funcionalidades
 
-## Objetivo do Projeto
+- **Autenticação**: Sistema de login seguro para acesso às transações.
+- **CRUD de Transações**: Criação, leitura, edição e exclusão de registros.
+- **Upload de Arquivos**: Suporte para anexar comprovantes em PDF ou Imagem (JPG/PNG).
+- **Soft Deletes**: As transações excluídas permanecem no banco de dados com uma marcação de tempo, mas não aparecem na listagem principal.
+- **Interface Responsiva**: Desenvolvida com Blade e Bootstrap.
 
-- Desenvolver uma API REST funcional
-- Trabalhar com Laravel e Eloquent ORM
-- Manipular banco de dados relacional
-- Testar endpoints utilizando Insomnia
-- Utilizar Git e GitHub no versionamento
-- Demonstrar entendimento de APIs no contexto profissional
+## 🛠️ Tecnologias Utilizadas
 
----
+- **Framework**: Laravel 12
+- **Linguagem**: PHP 8.2+
+- **Banco de Dados**: SQLite (configurado para facilitar o setup inicial)
+- **Frontend**: Blade Templates & Bootstrap 5
 
-## Tecnologias Utilizadas
+## 📦 Requisitos
 
-- PHP 8.x  
-- Laravel 10.x  
-- SQLite  
-- Eloquent ORM  
-- Insomnia  
-- Git e GitHub  
+- PHP >= 8.2
+- Composer
+- Extensão SQLite habilitada no PHP
 
----
+## 🔧 Instalação e Configuração
 
-## Como executar o projeto
+Siga os passos abaixo para rodar o projeto localmente:
 
-1. Clonar o repositório  
-git clone https://github.com/GustavoAlbuq/Laravel-Transacoes.git
+1. **Clonar o repositório:**
+bash
+   git clone [https://github.com/GustavoAlbuq/Laravel-Transacoes.git](https://github.com/GustavoAlbuq/Laravel-Transacoes)
 
-2. Acessar a pasta do projeto  
-cd transacoes
 
-3. Instalar as dependências  
+2.**Instalar dependências:**
+Bash
 composer install
 
-4. Criar o arquivo de ambiente  
+3.**Configurar o ambiente:**
+Bash
 cp .env.example .env
-
-5. Gerar a chave da aplicação  
 php artisan key:generate
 
-6. Rodar as migrations  
+4.**Preparar o banco de dados (SQLite): Crie o arquivo do banco de dados manualmente:**
+Bash
+# No Windows (PowerShell)
+New-Item -ItemType File -Path database/database.sqlite
+
+# No Linux/Mac ou Git Bash
+touch database/database.sqlite
+5.**Rodar as migrações:**
+Bash
 php artisan migrate
-
-7. Iniciar o servidor  
+6.**Configurar o armazenamento de arquivos:**
+Bash
+php artisan storage:link
+7.**Iniciar o servidor:**
+Bash
 php artisan serve
+O sistema estará disponível em: http://127.0.0.1:8000
 
-A aplicação ficará disponível em:  
-http://localhost:8000
+👤 Usuário de Teste
+Para acessar o sistema, você pode criar um usuário via Tinker ou utilizar um já existente caso tenha rodado algum Seed.
 
----
+Exemplo via Tinker:
 
-## Testes da API
-
-Os endpoints foram testados utilizando o Insomnia, realizando operações de:
-
-- POST (criação de transações)
-- GET (listagem e consulta)
-- PUT (atualização)
-- DELETE (remoção)
-
----
-
-## Endpoints Principais
-
-Criar transação  
-POST /api/transactions
-
-Exemplo de JSON:
-
-{
-  "valor": 150.75,
-  "cpf": "12345678901",
-  "status": "aprovada",
-  "documento": "nota1.pdf",
-  "user_id": 1
-}
-
----
-
-Listar todas as transações  
-GET /api/transactions
-
----
-
-Buscar transação por ID  
-GET /api/transactions/{id}
-
----
-
-Atualizar transação  
-PUT /api/transactions/{id}
-
-Exemplo:
-
-{
-  "valor": 200.00,
-  "status": "em_processamento"
-}
-
----
-
-Deletar transação  
-DELETE /api/transactions/{id}
-
----
-
-## Banco de Dados
-
-- Banco utilizado: SQLite
-- Tabelas criadas via migrations
-- Relacionamento:
-  - Um usuário pode ter várias transações
-  - Cada transação pertence a um usuário
-
----
-
-## Observações Técnicas
-
-- Utilização do Eloquent ORM
-- Validações aplicadas nas requisições
-- Retornos HTTP seguindo boas práticas
-- Estrutura organizada seguindo o padrão MVC do Laravel
-
----
-
-## Considerações Finais
-
-Este projeto foi desenvolvido com foco em aprendizado prático, reforçando conceitos essenciais de backend, APIs REST, banco de dados e versionamento de código, simulando um cenário real de trabalho com suporte e manutenção de APIs.
+Bash
+php artisan tinker
+App\Models\User::create(['name' => 'Admin', 'email' => 'admin@teste.com', 'password' => Hash::make('123456')]);
+Desenvolvido por [Gustavo Albuquerque]
