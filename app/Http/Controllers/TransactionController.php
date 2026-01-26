@@ -8,7 +8,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class TransactionController extends Controller
-{
+{ // <--- A chave que faltava estava aqui!
+
     public function index()
     {
         $transactions = Transaction::where('user_id', Auth::id())
@@ -26,81 +27,63 @@ class TransactionController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'valor' => 'required|numeric',
-            'cpf' => 'required|string',
-            'status' => 'required|in:Em processamento,Aprovada,Negada',
-            'documento' => 'nullable|file|mimes:pdf,jpg,jpeg,png',
+            'valor'     => 'required|numeric', // Ajustado para bater com seu Model e Migration
+            'cpf'       => 'required|string',
+            'status'    => 'required|string',
+            'documento' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
         ]);
 
         if ($request->hasFile('documento')) {
-            $data['documento'] = $request->file('documento')->store('documentos');
+            $data['documento'] = $request->file('documento')->store('transacoes', 'public');
         }
 
         $data['user_id'] = Auth::id();
 
         Transaction::create($data);
 
-        return redirect()
-            ->route('transactions.index')
-            ->with('success', 'Transação cadastrada com sucesso!');
+        return redirect()->route('transactions.index')->with('success', 'Transação criada!');
     }
 
-    public function show(Transaction $transaction)
+    public function show($id)
     {
-        if ($transaction->user_id !== Auth::id()) {
-            abort(403);
-        }
-
-        return view('transactions.show', compact('transaction'));
+        $transaction = Transaction::where('user_id', Auth::id())->findOrFail($id);
+        return view('transactions.edit', compact('transaction'))->with('readonly', true);
     }
 
-    public function edit(Transaction $transaction)
+    public function edit($id)
     {
-        if ($transaction->user_id !== Auth::id()) {
-            abort(403);
-        }
-
+        $transaction = Transaction::where('user_id', Auth::id())->findOrFail($id);
         return view('transactions.edit', compact('transaction'));
     }
 
-    public function update(Request $request, Transaction $transaction)
+    public function update(Request $request, $id)
     {
-        if ($transaction->user_id !== Auth::id()) {
-            abort(403);
-        }
+        $transaction = Transaction::where('user_id', Auth::id())->findOrFail($id);
 
         $data = $request->validate([
-            'valor' => 'required|numeric',
-            'cpf' => 'required|string',
-            'status' => 'required|in:Em processamento,Aprovada,Negada',
-            'documento' => 'nullable|file|mimes:pdf,jpg,jpeg,png',
+            'valor'     => 'required|numeric',
+            'cpf'       => 'required|string',
+            'status'    => 'required|string',
+            'documento' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
         ]);
 
         if ($request->hasFile('documento')) {
             if ($transaction->documento) {
-                Storage::delete($transaction->documento);
+                Storage::disk('public')->delete($transaction->documento);
             }
-
-            $data['documento'] = $request->file('documento')->store('documentos');
+            $data['documento'] = $request->file('documento')->store('transacoes', 'public');
         }
 
         $transaction->update($data);
 
-        return redirect()
-            ->route('transactions.index')
-            ->with('success', 'Transação atualizada com sucesso!');
+        return redirect()->route('transactions.index')->with('success', 'Transação atualizada!');
     }
 
-    public function destroy(Transaction $transaction)
+    public function destroy($id)
     {
-        if ($transaction->user_id !== Auth::id()) {
-            abort(403);
-        }
-
+        $transaction = Transaction::where('user_id', Auth::id())->findOrFail($id);
         $transaction->delete(); 
-
-        return redirect()
-            ->route('transactions.index')
-            ->with('success', 'Transação excluída com sucesso!');
+        
+        return redirect()->route('transactions.index')->with('success', 'Transação excluída!');
     }
 }
